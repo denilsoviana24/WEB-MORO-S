@@ -48,7 +48,7 @@ function fromDb(row: Product): StoreProduct {
     category: row.category,
     description: row.description || '',
     price,
-    image: row.image || '/images/hero.jpg',
+    image: row.image || '/hero-fachada.jpg',
     popular: row.featured,
     badge: row.badge ?? undefined,
     options: Array.isArray(row.options) ? row.options : [],

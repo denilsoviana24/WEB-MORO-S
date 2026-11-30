@@ -32,7 +32,7 @@ export async function getProducts(): Promise<MenuItem[]> {
       category: item.categoria_id,
       description: item.descripcion,
       price: Number(item.precio),
-      image: item.imagen_url || '/images/hero.jpg',
+      image: item.imagen_url || '/hero-fachada.jpg',
       popular: item.popular,
       badge: item.badge,
     }));
@@ -63,7 +63,7 @@ export async function getPromotions() {
       subtitle: promo.descripcion,
       price: Number(promo.precio),
       badge: promo.badge || 'Oferta',
-      image: promo.imagen_url || '/images/hero.jpg',
+      image: promo.imagen_url || '/hero-fachada.jpg',
       validity: promo.validez || 'Por tiempo limitado',
       buttonText: 'Pedir Promoción',
     }));

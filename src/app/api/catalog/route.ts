@@ -16,6 +16,9 @@ export async function GET() {
   }
 
   try {
+    // Libera reservas vencidas de pedidos abandonados (no bloquea el catálogo).
+    await svc.rpc('expire_reservations');
+
     const [products, variants, attributes, terms, taxes, currencies, settings, zones, methods] = await Promise.all([
       svc.from('products').select('*').eq('active', true).order('sort_order').order('name'),
       svc.from('product_variants').select('*').eq('active', true).order('sort_order'),

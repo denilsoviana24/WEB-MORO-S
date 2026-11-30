@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/adminAuth';
 import { ORDER_STATUSES, type OrderStatus } from '@/lib/shop';
+import { rollbackCouponUse, rollbackOrderRewards } from '@/lib/payments';
 
 /**
  * Admin · Pedidos.
@@ -54,7 +55,7 @@ export async function PATCH(req: Request) {
 
   const { data: current, error: readError } = await guard.svc
     .from('orders')
-    .select('id,status,items,stock_state')
+    .select('id,status,items,stock_state,coupon_code,user_id,total')
     .eq('id', id)
     .maybeSingle();
 
@@ -115,20 +116,26 @@ export async function PATCH(req: Request) {
     if (stockState === 'reserved') {
       const { data: reservations } = await guard.svc
         .from('stock_reservations')
-        .select('id')
-        .eq('order_id', id)
-        .eq('released', false);
+        .select('id,released')
+        .eq('order_id', id);
 
       for (const r of reservations || []) {
-        await guard.svc.rpc('release_reservation', { p_reservation: r.id });
+        if (!r.released) await guard.svc.rpc('release_reservation', { p_reservation: r.id });
       }
 
+      // Solo los pedidos antiguos (sin ninguna reserva) descontaron stock al crearse.
+      // Si hubo reservas —aunque hayan caducado— el stock físico nunca se tocó.
       if (!reservations || reservations.length === 0) {
         for (const item of items) await moveStock(item, 1);
       }
     } else if (stockState === 'committed') {
       for (const item of items) await moveStock(item, 1);
     }
+
+    // El pedido cancelado devuelve el uso del cupón y el sello del Club.
+    await rollbackCouponUse(guard.svc, current.coupon_code as string | null);
+    await rollbackOrderRewards(guard.svc, { user_id: current.user_id, total: current.total });
+
     nextStockState = 'released';
   }
 

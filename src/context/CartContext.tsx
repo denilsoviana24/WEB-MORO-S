@@ -117,7 +117,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       category: 'combos',
       description: combo.description || `${combo.percent}% de descuento`,
       price: combo.price,
-      image: combo.image || '/images/hero.jpg',
+      image: combo.image || '/hero-fachada.jpg',
       badge: combo.badge || `${combo.percent}% OFF`,
     };
 

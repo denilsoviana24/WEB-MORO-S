@@ -38,7 +38,7 @@ export default function AnatomySection() {
             <div className="absolute inset-0 rounded-full bg-orange-600/20 blur-[80px]" />
             <div className="animate-float relative w-full h-full rounded-full overflow-hidden border-4 border-zinc-700 shadow-2xl">
               <Image
-                src="/images/hero.jpg"
+                src="/hero-fachada.jpg"
                 alt="Anatomía Hamburguesa Moro's"
                 fill
                 className="object-cover"

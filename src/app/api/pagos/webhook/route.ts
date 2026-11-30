@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { serviceClient } from '@/lib/adminAuth';
-import { markOrderPaid } from '@/lib/payments';
+import { markOrderPaid, releaseOrderAfterDecline } from '@/lib/payments';
 
 /**
  * POST /api/pagos/webhook
@@ -119,13 +119,17 @@ export async function POST(req: Request) {
       // Pagado: descuenta el stock reservado y confirma el pedido.
       await markOrderPaid(svc, orderId);
     } else {
-      // Rechazado / pendiente / reembolsado: solo guardamos el estado.
-      // La reserva de stock caduca sola si el cliente no completa el pago.
       const paymentStatus = STATUS_MAP[String(payment.status || '')] || 'pending';
-      await svc
-        .from('orders')
-        .update({ payment_status: paymentStatus, updated_at: new Date().toISOString() })
-        .eq('id', orderId);
+      if (paymentStatus === 'failed') {
+        // Rechazado o cancelado: libera el stock y devuelve cupón/sellos ya.
+        await releaseOrderAfterDecline(svc, orderId);
+      } else {
+        // Pendiente / en proceso / reembolsado: solo guardamos el estado.
+        await svc
+          .from('orders')
+          .update({ payment_status: paymentStatus, updated_at: new Date().toISOString() })
+          .eq('id', orderId);
+      }
     }
 
     return NextResponse.json({ ok: true });

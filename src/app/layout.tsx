@@ -22,6 +22,7 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://web-moro-s-brhw.vercel.app'),
   title: "Moro's Comidas Rápidas | El Auténtico Sabor de Tulcán",
   description:
     "Disfruta del mejor Pollo Broaster, Hamburguesas Moro's, Papi Completas, Costillas BBQ y Salchipapas en Tulcán, Ecuador. Av. Veintimilla y Pasaje Atahualpa. Pedidos por WhatsApp al 0961290493.",
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Moro's Comidas Rápidas | Tulcán, Ecuador",
     description: "Menú oficial de Moro's: Broaster, Hamburguesas, Papi Completas y BBQ.",
-    images: ['/images/hero.jpg'],
+    images: ['/hero-fachada.jpg'],
   },
   icons: {
     icon: '/logo-moros.jpg',

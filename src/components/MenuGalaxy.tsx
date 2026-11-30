@@ -286,7 +286,7 @@ export default function MenuGalaxy({ openId, onSelect, onOpenProduct }: Props) {
                       <span className="block w-10 h-10 rounded-full overflow-hidden border-2 border-amber-400/70 shadow-[0_0_16px_rgba(255,170,40,0.55)] transition-transform group-hover/star:scale-125 bg-zinc-900">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={item.image || '/images/hero.jpg'}
+                          src={item.image || '/hero-fachada.jpg'}
                           alt={item.name}
                           className="w-full h-full object-cover"
                         />

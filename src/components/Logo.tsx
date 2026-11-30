@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { friesRain } from '@/lib/friesRain';
 
-// Rutas del logo real (el usuario debe guardar su imagen como public/logo-moros.png)
-const CANDIDATES = ['/logo-moros.png', '/logo-moros.jpg', '/logo.png', '/logo.jpg'];
+// Rutas del logo real (primero el archivo que existe en /public).
+const CANDIDATES = ['/logo-moros.jpg', '/logo-moros.png', '/logo.png', '/logo.jpg'];
 
 function BadgeFallback() {
   return (

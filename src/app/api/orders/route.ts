@@ -108,6 +108,9 @@ export async function POST(req: Request) {
 
   const user = await optionalUser(req);
 
+  // Libera reservas vencidas de pedidos abandonados antes de calcular stock.
+  await svc.rpc('expire_reservations');
+
   /* 1) Combos declarados ---------------------------------------- */
   const comboIds = [...new Set(rawItems.map((i) => i.comboId).filter(Boolean) as string[])];
   const [{ data: comboRows }, { data: settingsRow }, { data: taxes }, { data: currencies }, { data: clubRow }] =
@@ -460,6 +463,13 @@ export async function POST(req: Request) {
         );
       }
     }
+  }
+
+  // Si ningún producto maneja inventario no hubo reservas: el pedido no
+  // debe descontar ni devolver stock al confirmarse o cancelarse.
+  if (reservations.length === 0) {
+    await svc.from('orders').update({ stock_state: 'none' }).eq('id', inserted.id);
+    inserted.stock_state = 'none';
   }
 
   /* 8) Cupón, sellos y perfil ----------------------------------- */
