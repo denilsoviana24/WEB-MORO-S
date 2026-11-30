@@ -123,10 +123,12 @@ export async function PATCH(req: Request) {
         if (!r.released) await guard.svc.rpc('release_reservation', { p_reservation: r.id });
       }
 
-      // Solo los pedidos antiguos (sin ninguna reserva) descontaron stock al crearse.
-      // Si hubo reservas —aunque hayan caducado— el stock físico nunca se tocó.
+      // Solo los pedidos antiguos a nivel producto (sin variante) descontaron
+      // stock al crearse. Si hubo reservas —aunque hayan caducado— o el pedido
+      // es por variante, el stock físico nunca se tocó: no se suma nada.
       if (!reservations || reservations.length === 0) {
-        for (const item of items) await moveStock(item, 1);
+        const legacy = items.filter((item) => !item.variantId && !item.components?.length);
+        for (const item of legacy) await moveStock(item, 1);
       }
     } else if (stockState === 'committed') {
       for (const item of items) await moveStock(item, 1);
