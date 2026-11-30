@@ -171,26 +171,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // si la vista aún no existe, Supabase lo rechazará de todos modos
     }
-    const { data, error } = await supabase.auth.signUp({
-      email: mail,
-      password,
-      options: { data: { name: user } },
-    });
-    if (error) return { ok: false, message: prettyError(error.message) };
-    // Bienvenida: correo con ofertas + suscripción al newsletter (no bloquea)
+    // Alta en el servidor: usuario confirmado + correo de bienvenida inmediato.
     try {
-      fetch('/api/bienvenida', {
+      const res = await fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: mail, name: user }),
-      }).catch(() => {});
+        body: JSON.stringify({ username: user, email: mail, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok) {
+        return {
+          ok: false,
+          message: data?.message || 'No se pudo crear la cuenta. Intenta de nuevo.',
+        };
+      }
+      if (data.session) {
+        const { error: sessionError } = await supabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
+        if (sessionError) {
+          return { ok: true, message: '¡Cuenta creada! Entra con tu usuario y contraseña. 🎉' };
+        }
+      }
+      return {
+        ok: true,
+        message: data.email
+          ? '¡Bienvenido al Club Moro’s! Te enviamos un correo con tu cupón. 🎉'
+          : '¡Cuenta creada! Ya puedes entrar; no pudimos enviar el correo de bienvenida.',
+      };
     } catch {
-      // ignorar
+      return { ok: false, message: 'Error de conexión. Revisa tu internet e intenta de nuevo.' };
     }
-    if (!data.session) {
-      return { ok: true, message: '¡Cuenta creada! Revisa tu correo para confirmarla y luego entra con tu usuario. 📩' };
-    }
-    return { ok: true, message: '¡Bienvenido al Club Moro’s! 🎉' };
   };
 
   const signIn = async (usernameOrEmail: string, password: string) => {
@@ -341,15 +353,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-function prettyError(msg: string): string {
-  const m = msg.toLowerCase();
-  if (m.includes('invalid login') || m.includes('invalid credentials')) return 'Usuario o contraseña incorrectos.';
-  if (m.includes('already registered') || m.includes('already exists')) return 'Ese usuario ya existe. Inicia sesión. 👇';
-  if (m.includes('password')) return 'La contraseña debe tener al menos 6 caracteres.';
-  if (m.includes('email')) return 'Ese usuario no es válido.';
-  return 'Ocurrió un error. Intenta de nuevo.';
 }
 
 export function useAuth() {
