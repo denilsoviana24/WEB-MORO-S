@@ -28,6 +28,7 @@ import { formatMoney } from '@/lib/catalog';
 import {
   PAYMENT_METHODS,
   BANK_ACCOUNT,
+  BANK_CONFIGURED,
   MERCADOPAGO_LINK,
   KUSHKI_PUBLIC_KEY,
   KUSHKI_ENV,
@@ -911,17 +912,41 @@ export default function CheckoutPayment({
 
           {method === 'transfer' && (
             <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-3 space-y-1.5 text-xs">
-              <p className="text-zinc-400">Transfiere a:</p>
-              <p className="font-bold text-white">{BANK_ACCOUNT.bank}</p>
-              <p className="text-zinc-300">Cuenta: {BANK_ACCOUNT.accountNumber}</p>
-              <p className="text-zinc-300">Titular: {BANK_ACCOUNT.holder}</p>
-              <button
-                onClick={() => copy(BANK_ACCOUNT.accountNumber, 'account')}
-                className="flex items-center gap-1 text-[11px] font-bold text-amber-400"
-              >
-                {copied === 'account' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                Copiar número de cuenta
-              </button>
+              {BANK_CONFIGURED ? (
+                <>
+                  <p className="text-zinc-400">Transfiere a:</p>
+                  <p className="font-bold text-white">{BANK_ACCOUNT.bank}</p>
+                  <p className="text-zinc-300">
+                    {BANK_ACCOUNT.accountType}: {BANK_ACCOUNT.accountNumber}
+                  </p>
+                  <p className="text-zinc-300">Titular: {BANK_ACCOUNT.holder}</p>
+                  {BANK_ACCOUNT.idNumber && <p className="text-zinc-300">C.I./RUC: {BANK_ACCOUNT.idNumber}</p>}
+                  <button
+                    onClick={() => copy(BANK_ACCOUNT.accountNumber, 'account')}
+                    className="flex items-center gap-1 text-[11px] font-bold text-amber-400"
+                  >
+                    {copied === 'account' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    Copiar número de cuenta
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="font-bold text-white">Transferencia bancaria</p>
+                  <p className="text-zinc-400">
+                    Coordina la transferencia por WhatsApp: te enviamos los datos de la cuenta y confirmamos tu pedido.
+                  </p>
+                  <a
+                    href={`https://wa.me/${RESTAURANT_INFO.whatsappFormatted}?text=${encodeURIComponent(
+                      'Hola, quiero pagar mi pedido por transferencia. ¿Me comparten los datos de la cuenta?'
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-400"
+                  >
+                    <Send className="w-3 h-3" /> Pedir datos por WhatsApp
+                  </a>
+                </>
+              )}
             </div>
           )}
 

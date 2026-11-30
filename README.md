@@ -56,6 +56,20 @@ Opcionales: `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`,
 `MAILCHIMP_API_KEY`, `MAILCHIMP_SERVER_PREFIX`, `MAILCHIMP_AUDIENCE_ID`,
 `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`.
 
+Datos para transferencia bancaria (opcionales):
+
+| Variable | Uso |
+| --- | --- |
+| `NEXT_PUBLIC_BANK_NAME` | Banco (ej. Banco Pichincha) |
+| `NEXT_PUBLIC_BANK_ACCOUNT_TYPE` | Tipo de cuenta (Ahorros / Corriente) |
+| `NEXT_PUBLIC_BANK_ACCOUNT_NUMBER` | Número de cuenta |
+| `NEXT_PUBLIC_BANK_HOLDER` | Titular de la cuenta |
+| `NEXT_PUBLIC_BANK_ID` | C.I./RUC del titular |
+
+Si `NEXT_PUBLIC_BANK_ACCOUNT_NUMBER` está vacío, el checkout **no inventa**
+datos: muestra un botón para coordinar la transferencia por WhatsApp.
+
+
 > Las claves secretas van **solo** en el servidor (sin `NEXT_PUBLIC_`).
 
 ## Base de datos

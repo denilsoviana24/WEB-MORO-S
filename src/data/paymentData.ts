@@ -36,16 +36,23 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
 
 /**
  * Datos bancarios del local.
- * TODO (dueño): reemplaza estos valores con tu cuenta real
- * o muévelos a variables de entorno en Vercel.
+ * Se configuran en Vercel (Settings → Environment Variables) sin tocar código:
+ *   NEXT_PUBLIC_BANK_NAME, NEXT_PUBLIC_BANK_ACCOUNT_TYPE,
+ *   NEXT_PUBLIC_BANK_ACCOUNT_NUMBER, NEXT_PUBLIC_BANK_HOLDER, NEXT_PUBLIC_BANK_ID
+ * Si no hay número de cuenta, el checkout pide los datos por WhatsApp.
  */
+const bankAccountNumber = (process.env.NEXT_PUBLIC_BANK_ACCOUNT_NUMBER || '').trim();
+
 export const BANK_ACCOUNT = {
-  bank: 'Banco Pichincha',
-  accountType: 'Cuenta de Ahorros',
-  accountNumber: '2201234567',
-  holder: "Moro's Comidas Rápidas",
-  idNumber: '0401234567',
+  bank: process.env.NEXT_PUBLIC_BANK_NAME || 'Banco Pichincha',
+  accountType: process.env.NEXT_PUBLIC_BANK_ACCOUNT_TYPE || 'Cuenta de Ahorros',
+  accountNumber: bankAccountNumber,
+  holder: process.env.NEXT_PUBLIC_BANK_HOLDER || "Moro's Comidas Rápidas",
+  idNumber: process.env.NEXT_PUBLIC_BANK_ID || '',
 };
+
+/** true solo cuando el dueño configuró una cuenta bancaria real. */
+export const BANK_CONFIGURED = bankAccountNumber.length > 0;
 
 /**
  * Link de pago fijo de Mercado Pago (opcional, alternativo rápido).
