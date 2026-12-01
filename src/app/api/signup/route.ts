@@ -82,11 +82,11 @@ export async function POST(req: Request) {
     return fail('El registro no está disponible en este momento.', 501, 'NOT_CONFIGURED');
   }
 
-  // ¿Nombre de usuario disponible?
+  // ¿Nombre de usuario disponible? (coincidencia exacta, sin comodines)
   const { data: taken } = await svc
     .from('profiles')
     .select('id')
-    .ilike('name', username)
+    .eq('name', username)
     .maybeSingle();
   if (taken) {
     return fail('Ese usuario ya existe. Elige otro o inicia sesión.', 409, 'USERNAME_TAKEN');
@@ -113,29 +113,25 @@ export async function POST(req: Request) {
   }
 
   const userId = created.user.id;
+  const now = new Date().toISOString();
 
-  // El trigger de la base crea el perfil; si no existe, lo creamos aquí.
-  const { data: profile } = await svc
-    .from('profiles')
-    .select('id,name,email')
-    .eq('id', userId)
-    .maybeSingle();
+  // Crea o completa el perfil (el trigger de la base suele crearlo antes).
+  const { error: profileError } = await svc.from('profiles').upsert(
+    { id: userId, email, name: username, last_variety_email_at: now },
+    { onConflict: 'id' }
+  );
 
-  if (!profile) {
-    const { error: profileError } = await svc
-      .from('profiles')
-      .insert({ id: userId, email, name: username });
-    if (profileError) {
-      try {
-        await svc.auth.admin.deleteUser(userId);
-      } catch {
-        // ignorar
-      }
-      console.error('signup profile:', profileError.message);
-      return fail('No se pudo crear el perfil. Intenta de nuevo.', 500, 'PROFILE_FAILED');
+  if (profileError) {
+    try {
+      await svc.auth.admin.deleteUser(userId);
+    } catch {
+      // ignorar
     }
-  } else if (profile.name !== username || profile.email !== email) {
-    await svc.from('profiles').update({ name: username, email }).eq('id', userId);
+    console.error('signup profile:', profileError.message);
+    if (profileError.message.toLowerCase().includes('duplicate')) {
+      return fail('Ese usuario ya existe. Elige otro.', 409, 'USERNAME_TAKEN');
+    }
+    return fail('No se pudo crear el perfil. Intenta de nuevo.', 500, 'PROFILE_FAILED');
   }
 
   // Sesión inmediata para que entre sin confirmar nada.
